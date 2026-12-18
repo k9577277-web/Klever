@@ -1,68 +1,175 @@
 <Window x:Class="Klever.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Клевер" Height="750" Width="1200"
+        Title="Клевер"
+        Height="750" Width="1200"
         MinHeight="450" MinWidth="700"
-        Background="#11121B"
-        Foreground="White"
+        Background="#071620"
+        Foreground="#EAFBF8"
         WindowStartupLocation="CenterScreen">
 
     <Window.Resources>
         <Style TargetType="Button">
-            <Setter Property="Background" Value="#303145"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="#B6CED1"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="Margin" Value="3"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8">
+                            <ContentPresenter
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder"
+                                        Property="Background"
+                                        Value="#173C40"/>
+                                <Setter Property="Foreground" Value="#42E5B0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#B6CED1"/>
+            <Setter Property="Background" Value="#0B202B"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8,8,0,0"
+                                Margin="2,2,2,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder"
+                                        Property="Background"
+                                        Value="#174044"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#42E5B0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
     <DockPanel>
-        <Border x:Name="Header" DockPanel.Dock="Top" Padding="10">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#163B37" Offset="0"/>
-                    <GradientStop Color="#292049" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.Background>
-
+        <!-- Боковая панель -->
+        <Border DockPanel.Dock="Left"
+                Width="56"
+                Background="#081B24"
+                BorderBrush="#17333A"
+                BorderThickness="0,0,1,0">
             <DockPanel>
-                <TextBlock Text="☘ КЛЕВЕР"
+                <TextBlock DockPanel.Dock="Top"
+                           Text="☘"
+                           Foreground="#36E6AC"
+                           FontSize="30"
+                           HorizontalAlignment="Center"
+                           Margin="0,12,0,15"/>
+
+                <TextBlock DockPanel.Dock="Bottom"
+                           Text="☘"
+                           Foreground="#52817E"
                            FontSize="20"
-                           FontWeight="Bold"
-                           VerticalAlignment="Center"
-                           Margin="4,0,18,0"/>
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,18"/>
 
-                <Button Content="‹" ToolTip="Назад" Click="Back_Click"/>
-                <Button Content="›" ToolTip="Вперёд" Click="Forward_Click"/>
-                <Button Content="↻" ToolTip="Обновить" Click="Reload_Click"/>
-
-                <ComboBox x:Name="ThemeBox"
-                          DockPanel.Dock="Right"
-                          Width="125"
-                          Margin="6,3"
-                          SelectedIndex="0"
-                          SelectionChanged="Theme_Changed">
-                    <ComboBoxItem Content="Клевер"/>
-                    <ComboBoxItem Content="Закат"/>
-                    <ComboBoxItem Content="Океан"/>
-                </ComboBox>
-
-                <Button Content="+" DockPanel.Dock="Right"
-                        ToolTip="Новая вкладка" Click="NewTab_Click"/>
-
-                <TextBox x:Name="AddressBox"
-                         Margin="8,3"
-                         Padding="10,8"
-                         FontSize="14"
-                         VerticalContentAlignment="Center"
-                         KeyDown="AddressBox_KeyDown"/>
+                <StackPanel>
+                    <Button Content="⌂"
+                            FontSize="23"
+                            Foreground="#36E6AC"
+                            ToolTip="Новая вкладка"
+                            Click="NewTab_Click"/>
+                    <Button Content="+"
+                            FontSize="22"
+                            ToolTip="Новая вкладка"
+                            Click="NewTab_Click"/>
+                </StackPanel>
             </DockPanel>
         </Border>
 
-        <TabControl x:Name="Tabs"
-                    Background="#11121B"
-                    SelectionChanged="Tabs_SelectionChanged"/>
+        <DockPanel>
+            <!-- Панель навигации -->
+            <Border x:Name="Header"
+                    DockPanel.Dock="Top"
+                    Padding="8"
+                    BorderBrush="#17333A"
+                    BorderThickness="0,0,0,1">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#0B242A" Offset="0"/>
+                        <GradientStop Color="#101A2B" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+
+                <DockPanel>
+                    <Button Content="‹" FontSize="20"
+                            ToolTip="Назад" Click="Back_Click"/>
+                    <Button Content="›" FontSize="20"
+                            ToolTip="Вперёд" Click="Forward_Click"/>
+                    <Button Content="↻" FontSize="17"
+                            ToolTip="Обновить" Click="Reload_Click"/>
+
+                    <ComboBox x:Name="ThemeBox"
+                              DockPanel.Dock="Right"
+                              Width="100"
+                              Margin="8,2,2,2"
+                              VerticalContentAlignment="Center"
+                              SelectedIndex="0"
+                              SelectionChanged="Theme_Changed">
+                        <ComboBoxItem Content="Клевер"/>
+                        <ComboBoxItem Content="Закат"/>
+                        <ComboBoxItem Content="Океан"/>
+                    </ComboBox>
+
+                    <Button DockPanel.Dock="Right"
+                            Content="+"
+                            FontSize="20"
+                            ToolTip="Новая вкладка"
+                            Click="NewTab_Click"/>
+
+                    <Border Background="#071923"
+                            CornerRadius="9"
+                            Margin="8,2"
+                            BorderBrush="#1C3A43"
+                            BorderThickness="1">
+                        <TextBox x:Name="AddressBox"
+                                 Background="Transparent"
+                                 Foreground="#EAFBF8"
+                                 CaretBrush="#36E6AC"
+                                 BorderThickness="0"
+                                 Padding="12,9"
+                                 FontSize="14"
+                                 VerticalContentAlignment="Center"
+                                 KeyDown="AddressBox_KeyDown"/>
+                    </Border>
+                </DockPanel>
+            </Border>
+
+            <!-- Вкладки и страницы -->
+            <TabControl x:Name="Tabs"
+                        Background="#071620"
+                        BorderThickness="0"
+                        Padding="0"
+                        SelectionChanged="Tabs_SelectionChanged"/>
+        </DockPanel>
     </DockPanel>
 </Window>
