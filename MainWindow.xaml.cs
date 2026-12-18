@@ -9,154 +9,139 @@ namespace Klever;
 
 public partial class MainWindow : Window
 {
-    public MainWindow()
-    {
-        InitializeComponent();
-        AddTab("https://www.google.com");
-    }
+    private const string HomePage = """
+        <!DOCTYPE html>
+        <html lang="ru">
+        <head>
+            <meta charset="utf-8">
+            <title>Новая вкладка</title>
+            <style>
+                * { box-sizing: border-box; }
 
-    private WebView2? CurrentBrowser =>
-        (Tabs.SelectedItem as TabItem)?.Content as WebView2;
+                body {
+                    margin: 0;
+                    min-height: 100vh;
+                    color: white;
+                    font-family: "Segoe UI", sans-serif;
+                    background:
+                        radial-gradient(ellipse at 50% 5%,
+                            #087d67 0%, transparent 48%),
+                        radial-gradient(ellipse at 80% 100%,
+                            #13565b 0%, transparent 50%),
+                        linear-gradient(160deg, #061727, #052d37 60%, #06151e);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
 
-    private void AddTab(string address)
-    {
-        var browser = new WebView2();
+                main {
+                    width: min(620px, 90vw);
+                    text-align: center;
+                    margin-top: -40px;
+                }
 
-        var title = new TextBlock
-        {
-            Text = "Новая вкладка",
-            MaxWidth = 160,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            VerticalAlignment = VerticalAlignment.Center
-        };
+                h1 {
+                    font-size: clamp(42px, 6vw, 64px);
+                    margin: 0 0 35px;
+                    letter-spacing: -2px;
+                    text-shadow: 0 4px 25px #001b1b;
+                }
 
-        var closeButton = new Button
-        {
-            Content = "×",
-            Padding = new Thickness(5, 0, 5, 0),
-            Margin = new Thickness(8, 0, 0, 0),
-            ToolTip = "Закрыть вкладку"
-        };
+                h1 span { color: #3cf0b2; }
 
-        var header = new StackPanel
-        {
-            Orientation = Orientation.Horizontal
-        };
+                form {
+                    display: flex;
+                    background: #071c2bee;
+                    border: 1px solid #37616a;
+                    border-radius: 16px;
+                    overflow: hidden;
+                    box-shadow: 0 12px 35px #00141c88;
+                }
 
-        header.Children.Add(title);
-        header.Children.Add(closeButton);
+                input {
+                    flex: 1;
+                    min-width: 0;
+                    padding: 19px 22px;
+                    background: transparent;
+                    border: 0;
+                    outline: 0;
+                    color: white;
+                    font-size: 16px;
+                }
 
-        var tab = new TabItem
-        {
-            Header = header,
-            Content = browser
-        };
+                input::placeholder { color: #90a8af; }
 
-        closeButton.Click += (_, e) =>
-        {
-            e.Handled = true;
-            Tabs.Items.Remove(tab);
-            browser.Dispose();
+                form button {
+                    background: transparent;
+                    color: #3cf0b2;
+                    border: 0;
+                    padding: 0 22px;
+                    font-size: 23px;
+                    cursor: pointer;
+                }
 
-            if (Tabs.Items.Count == 0)
-                AddTab("https://www.google.com");
-        };
+                .links {
+                    display: flex;
+                    justify-content: center;
+                    flex-wrap: wrap;
+                    gap: 22px;
+                    margin-top: 32px;
+                }
 
-        browser.SourceChanged += (_, _) =>
-        {
-            if (Tabs.SelectedItem == tab)
-                AddressBox.Text = browser.Source?.ToString() ?? "";
-        };
+                .links a {
+                    width: 70px;
+                    color: white;
+                    text-decoration: none;
+                    font-size: 13px;
+                }
 
-        browser.NavigationCompleted += (_, _) =>
-        {
-            var pageTitle = browser.CoreWebView2?.DocumentTitle;
-            title.Text = string.IsNullOrWhiteSpace(pageTitle)
-                ? "Вкладка"
-                : pageTitle;
-        };
+                .icon {
+                    display: grid;
+                    place-items: center;
+                    width: 54px;
+                    height: 54px;
+                    margin: 0 auto 9px;
+                    border-radius: 16px;
+                    background: #092333;
+                    border: 1px solid #37616a;
+                    font-size: 20px;
+                    font-weight: bold;
+                    transition: transform .18s, border-color .18s;
+                }
 
-        Tabs.Items.Add(tab);
-        Tabs.SelectedItem = tab;
-        browser.Source = new Uri(address);
-    }
+                .links a:hover .icon {
+                    transform: translateY(-4px);
+                    border-color: #3cf0b2;
+                }
 
-    private void Navigate(string input)
-    {
-        input = input.Trim();
-        if (string.IsNullOrEmpty(input) || CurrentBrowser is null)
-            return;
+                .youtube { color: #ff3155; }
+                .vk { color: #48a3ff; }
+                .telegram { color: #43c4ff; }
+                .yandex { color: #ff5b4d; }
 
-        string address;
+                footer {
+                    position: fixed;
+                    left: 24px;
+                    bottom: 20px;
+                    color: #c0dad7;
+                    font-size: 14px;
+                }
 
-        if (Uri.TryCreate(input, UriKind.Absolute, out var uri)
-            && (uri.Scheme == Uri.UriSchemeHttp
-                || uri.Scheme == Uri.UriSchemeHttps))
-        {
-            address = uri.ToString();
-        }
-        else if (!input.Contains(' ') && input.Contains('.'))
-        {
-            address = "https://" + input;
-        }
-        else
-        {
-            address = "https://www.google.com/search?q="
-                + Uri.EscapeDataString(input);
-        }
+                #clock {
+                    color: white;
+                    font-size: 24px;
+                    font-weight: 600;
+                    margin-right: 10px;
+                }
+            </style>
+        </head>
+        <body>
+            <main>
+                <h1><span>☘</span> Клевер</h1>
 
-        if (Uri.TryCreate(address, UriKind.Absolute, out var result))
-            CurrentBrowser.Source = result;
-    }
+                <form action="https://www.google.com/search" method="get">
+                    <input name="q" placeholder="Поиск в интернете" autofocus>
+                    <button type="submit" aria-label="Искать">⌕</button>
+                </form>
 
-    private void AddressBox_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter)
-        {
-            Navigate(AddressBox.Text);
-            e.Handled = true;
-        }
-    }
-
-    private void NewTab_Click(object sender, RoutedEventArgs e) =>
-        AddTab("https://www.google.com");
-
-    private void Back_Click(object sender, RoutedEventArgs e)
-    {
-        if (CurrentBrowser?.CanGoBack == true)
-            CurrentBrowser.GoBack();
-    }
-
-    private void Forward_Click(object sender, RoutedEventArgs e)
-    {
-        if (CurrentBrowser?.CanGoForward == true)
-            CurrentBrowser.GoForward();
-    }
-
-    private void Reload_Click(object sender, RoutedEventArgs e) =>
-        CurrentBrowser?.Reload();
-
-    private void Tabs_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (e.Source == Tabs && AddressBox != null)
-            AddressBox.Text = CurrentBrowser?.Source?.ToString() ?? "";
-    }
-
-    private void Theme_Changed(object sender, SelectionChangedEventArgs e)
-    {
-        if (Header is null || ThemeBox is null)
-            return;
-
-        var colors = ThemeBox.SelectedIndex switch
-        {
-            1 => ("#592B40", "#B85845"),
-            2 => ("#123B59", "#225F77"),
-            _ => ("#163B37", "#292049")
-        };
-
-        Header.Background = new LinearGradientBrush(
-            (Color)ColorConverter.ConvertFromString(colors.Item1),
-            (Color)ColorConverter.ConvertFromString(colors.Item2),
-            45);
-    }
-}
+                <div class="links">
